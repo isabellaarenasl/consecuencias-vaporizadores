@@ -112,13 +112,43 @@
   .scroll-hint{
     position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
     z-index:2;
-    font-family:'JetBrains Mono',monospace;
-    font-size:11px;
-    letter-spacing:0.2em;
-    color:var(--smoke);
-    text-transform:uppercase;
+    width:46px;height:46px;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);
+    border-radius:50%;
+    background:rgba(255,255,255,0.03);
+    cursor:pointer;
     animation:bob 2s ease-in-out infinite;
+    transition:border-color .25s ease, background .25s ease;
   }
+  .scroll-hint:hover{border-color:var(--toxic);background:rgba(198,255,77,0.08);}
+  .scroll-hint svg{width:18px;height:18px;stroke:var(--smoke);}
+  .scroll-hint:hover svg{stroke:var(--toxic);}
+
+  /* next-section arrows inside content */
+  .next-arrow{
+    display:flex;align-items:center;justify-content:center;
+    gap:10px;
+    margin:50px auto 0;
+    width:fit-content;
+    padding:14px 28px;
+    border-radius:100px;
+    border:1.5px solid var(--glow, var(--toxic));
+    background:rgba(255,255,255,0.03);
+    color:var(--glow, var(--toxic));
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:0.85rem;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    cursor:pointer;
+    animation:next-bob 1.8s ease-in-out infinite;
+    box-shadow:0 0 24px -4px var(--glow, var(--toxic));
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .next-arrow:hover{transform:translateY(3px) scale(1.04);box-shadow:0 0 34px -2px var(--glow, var(--toxic));}
+  .next-arrow svg{width:16px;height:16px;stroke:currentColor;}
+  @keyframes next-bob{0%,100%{transform:translateY(0);}50%{transform:translateY(7px);}}
   @keyframes bob{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,8px);}}
 
   /* Vapor transition overlay */
@@ -387,6 +417,9 @@
   <div class="cta-wrap">
     <button id="cta">Toca aquí</button>
   </div>
+  <button class="scroll-hint" id="scroll-arrow" aria-label="Ver más información">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </button>
 </section>
 
 <div class="ticker">
@@ -436,6 +469,10 @@
         <div class="card-face card-back"><p>Tan pequeñas que llegan hasta el fondo del pulmón y a la sangre.</p></div>
       </div></div>
     </div>
+    <button class="next-arrow" data-next="cuerpo" style="--glow:var(--cyan);">
+      Sigue bajando
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
   </section>
 
   <section id="cuerpo" style="position:relative;">
@@ -452,6 +489,10 @@
       <div class="tab-panel" id="cerebro"><h4>Un cerebro todavía en construcción</h4><p>En la adolescencia, la nicotina interfiere con la formación de conexiones cerebrales ligadas a la atención, el aprendizaje y el control de impulsos.</p></div>
       <div class="tab-panel" id="corazon"><h4>Ritmo y presión alterados</h4><p>La nicotina eleva la frecuencia cardíaca y la presión arterial, exigiendo un esfuerzo extra al corazón con cada uso.</p></div>
       <div class="tab-panel" id="dependencia"><h4>El enganche llega rápido</h4><p>Algunos dispositivos superan los niveles de nicotina de un cigarrillo tradicional, acelerando la dependencia.</p></div>
+      <button class="next-arrow" data-next="mitos" style="--glow:var(--pink);">
+        Sigue bajando
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </button>
     </div>
   </section>
 
@@ -476,9 +517,13 @@
         <div class="mv-body"><div class="mv-body-inner"><span>En realidad</span><p>Muchos efectos son acumulativos: no se notan de inmediato, sino con el tiempo.</p></div></div>
       </div>
     </div>
+    <button class="next-arrow" data-next="pie-final" style="--glow:var(--toxic);">
+      Sigue bajando
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
   </section>
 
-  <footer>
+  <footer id="pie-final">
     <span class="tag">Antes de decidir</span>
     <h2>Tu decisión vale más informada que impulsiva 🙌</h2>
     <p>Si ya vapeas y quieres dejarlo, o solo quieres más información confiable, habla con un profesional de salud o un adulto de confianza. Pedir ayuda es el primer paso, no una señal de debilidad.</p>
@@ -493,12 +538,23 @@
 
 <script>
   const cta = document.getElementById('cta');
+  const scrollArrow = document.getElementById('scroll-arrow');
   const veil = document.getElementById('veil');
 
-  cta.addEventListener('click', () => {
+  function goToContent(){
     veil.classList.add('active');
     document.getElementById('ingredientes').scrollIntoView({behavior:'smooth'});
     setTimeout(() => veil.classList.remove('active'), 950);
+  }
+
+  cta.addEventListener('click', goToContent);
+  scrollArrow.addEventListener('click', goToContent);
+
+  document.querySelectorAll('.next-arrow').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.next);
+      if(target) target.scrollIntoView({behavior:'smooth'});
+    });
   });
 
   const observer = new IntersectionObserver((entries) => {
